@@ -5,6 +5,7 @@ import {
   TextDocumentSyncKind,
   TextDocuments,
   type DocumentFormattingParams,
+  type FoldingRangeParams,
   type PrepareRenameParams,
   type ReferenceParams,
   type RenameParams,
@@ -45,6 +46,7 @@ connection.onInitialize(() => {
       definitionProvider: true,
       hoverProvider: true,
       documentSymbolProvider: true,
+      foldingRangeProvider: true,
       renameProvider: {
         prepareProvider: true,
       },
@@ -67,6 +69,10 @@ connection.onHover((params: TextDocumentPositionParams) => {
 
 connection.onDocumentSymbol((params: { textDocument: TextDocumentIdentifier }) => {
   return service.documentSymbols(params.textDocument.uri)
+})
+
+connection.onFoldingRanges((params: FoldingRangeParams) => {
+  return service.foldingRanges(params.textDocument.uri)
 })
 
 connection.onReferences((params: ReferenceParams) => {

@@ -40,11 +40,17 @@ export interface ModuleInfo {
   readonly children: readonly DocumentSymbol[]
 }
 
+export interface LineSpan {
+  readonly startLine: number
+  readonly endLine: number
+}
+
 export interface NuXmvIndex {
   readonly modules: readonly ModuleInfo[]
   readonly moduleByName: ReadonlyMap<string, ModuleInfo>
   readonly occurrences: readonly IdentifierOccurrence[]
   readonly variables: readonly string[]
+  readonly caseRanges: readonly LineSpan[]
 }
 
 function tokenRange(token: Token): Range {
@@ -244,10 +250,25 @@ function extractModuleInfo(mod: ModuleContext): ModuleInfo {
 
 class OccurrenceVisitor extends AbstractParseTreeVisitor<void> {
   readonly occurrences: IdentifierOccurrence[] = []
+  readonly caseRanges: LineSpan[] = []
+  private readonly caseStack: number[] = []
   currentModuleIndex = -1
 
   override visitTerminal(node: TerminalNode): void {
-    if (node.symbol.type !== NuXmvParser.IDENT) {
+    const ty = node.symbol.type
+    if (ty === NuXmvParser.CASE) {
+      this.caseStack.push(Math.max(0, node.symbol.line - 1))
+      return
+    }
+    if (ty === NuXmvParser.ESAC) {
+      const startLine = this.caseStack.pop()
+      const endLine = Math.max(0, node.symbol.line - 1)
+      if (startLine !== undefined && endLine > startLine) {
+        this.caseRanges.push({ startLine, endLine })
+      }
+      return
+    }
+    if (ty !== NuXmvParser.IDENT) {
       return
     }
     this.occurrences.push({
@@ -286,5 +307,6 @@ export function buildNuXmvIndex(tree: ProgramContext): NuXmvIndex {
     moduleByName,
     occurrences: visitor.occurrences,
     variables: [...vars].sort((a, b) => a.localeCompare(b)),
+    caseRanges: visitor.caseRanges,
   }
 }

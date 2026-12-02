@@ -8,6 +8,7 @@ const EMPTY_INDEX: NuXmvIndex = {
   moduleByName: new Map(),
   occurrences: [],
   variables: [],
+  caseRanges: [],
 }
 
 export class NuXmvUnit {

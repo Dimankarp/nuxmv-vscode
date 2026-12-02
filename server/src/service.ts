@@ -4,6 +4,7 @@ import {
   type Diagnostic,
   type DocumentSymbol,
   type DocumentUri,
+  FoldingRange,
   type Hover,
   Location,
   MarkupKind,
@@ -81,6 +82,23 @@ export class NuXmvLSPService {
       selectionRange: m.nameRange,
       children: [...m.children],
     }))
+  }
+
+  foldingRanges(uri: DocumentUri): FoldingRange[] {
+    const unit = this.units.get(uri)
+    if (!unit) {
+      return []
+    }
+    const ranges: FoldingRange[] = []
+    for (const m of unit.index.modules) {
+      if (m.range.end.line > m.range.start.line) {
+        ranges.push(FoldingRange.create(m.range.start.line, m.range.end.line))
+      }
+    }
+    for (const c of unit.index.caseRanges) {
+      ranges.push(FoldingRange.create(c.startLine, c.endLine))
+    }
+    return ranges
   }
 
   completion(uri: DocumentUri, position?: Position): CompletionItem[] {

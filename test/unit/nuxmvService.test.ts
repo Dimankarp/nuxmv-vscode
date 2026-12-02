@@ -148,6 +148,15 @@ ASSIGN
     assert.ok(hov.contents.value.includes('x : boolean'))
   })
 
+  test('foldingRanges includes MODULE and case/esac spans', () => {
+    const service = new NuXmvLSPService()
+    const uri = 'file:///tmp/fold.smv'
+    service.setText(uri, 'MODULE main\nVAR\n  x : boolean;\nASSIGN\n  next(x) := case\n    x : FALSE;\n    TRUE : TRUE;\n  esac;\n')
+    const ranges = service.foldingRanges(uri)
+    assert.ok(ranges.some(r => r.startLine === 0 && r.endLine === 7))
+    assert.ok(ranges.some(r => r.startLine === 4 && r.endLine === 7))
+  })
+
   const crossroadFixtures = ['counter.smv', 'crossroad.smv', 'philosophers.smv'] as const
 
   for (const fileName of crossroadFixtures) {
