@@ -21,8 +21,8 @@
   ],
   "folding": {
     "markers": {
-      "start": "^\\s*case\\b",
-      "end": "^\\s*esac\\b"
+      "start": "\\bcase\\b(?!.*\\besac\\b)",
+      "end": "\\besac\\b"
     }
   }
 }
